@@ -31,7 +31,7 @@ async function boot() {
       throw new Error('Supabase library load nahi hui.');
     }
 
-    db = supabase.createClient(URL, KEY);
+    db = supabase.createClient(SUPABASE_URL, KEY);
 
     const { data, error } = await db.auth.getSession();
 
