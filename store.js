@@ -1,6 +1,6 @@
 const SUPABASE_URL='https://aujjhgfmmddqzuzfpsez.supabase.co';
 // Paste your sb_publishable_... key between the quotes below before deployment.
-const SUPABASE_PUBLISHABLE_KEY='PASTE_YOUR_SB_PUBLISHABLE_KEY_HERE';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_1j8R2rqUhAcQF4ltdD_ezg_eUZXYRUv';
 let client=null, products=[], cart=[];
 const $=s=>document.querySelector(s);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
