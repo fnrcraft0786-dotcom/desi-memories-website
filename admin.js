@@ -1,5 +1,5 @@
 
-const URL = 'https://aujjhgfmmddqzuzfpsez.supabase.co/rest/v1/';
+const URL = 'https://aujjhgfmmddqzuzfpsez.supabase.co';
 const KEY = 'sb_publishable_1j8R2rqUhAcQF4ltdD_ezg_eUZXYRUv';
 
 let db = null;
