@@ -10,10 +10,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="admin.css">
 
-  <!-- Supabase Library -->
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-
-  <!-- Admin JavaScript -->
   <script defer src="admin.js"></script>
 </head>
 
@@ -31,7 +28,6 @@
 
 <main>
 
-  <!-- Admin Login -->
   <section id="login" class="panel narrow">
     <p class="eyebrow">STORE CONTROL CENTRE</p>
     <h1>Admin login</h1>
@@ -53,7 +49,6 @@
     <p id="loginMsg"></p>
   </section>
 
-  <!-- Admin Dashboard -->
   <section id="dash" hidden>
 
     <div class="dashhead">
@@ -70,17 +65,17 @@
       <button type="button" data-tab="orders">Orders</button>
     </div>
 
-    <!-- Products -->
     <section id="productsPanel" class="panel">
+
       <div class="panelhead">
         <h2>Products</h2>
         <button type="button" id="add">+ Add product</button>
       </div>
 
       <div id="productList"></div>
+
     </section>
 
-    <!-- Orders -->
     <section id="ordersPanel" class="panel" hidden>
       <h2>Orders</h2>
       <div id="orderList"></div>
@@ -90,7 +85,8 @@
 
 </main>
 
-<!-- Product Edit Modal -->
+<!-- PRODUCT EDIT MODAL -->
+
 <div id="modal" class="modal" hidden>
 
   <form id="productForm" class="panel">
@@ -118,7 +114,7 @@
     </label>
 
     <label>
-      Image URL
+      Main Image URL
       <input name="image_url" type="url" required>
     </label>
 
@@ -142,9 +138,32 @@
       Active on store
     </label>
 
+    <hr>
+
+    <h3>Multiple Product Images</h3>
+
+    <p>Select up to 5 product photos.</p>
+
+    <label>
+      Upload product photos
+      <input
+        id="extraImages"
+        name="extraImages"
+        type="file"
+        accept="image/*"
+        multiple
+      >
+    </label>
+
+    <div id="imagePreview"></div>
+
+    <p id="galleryMsg"></p>
+
     <p id="saveMsg"></p>
 
-    <button type="submit" class="primary">Save product</button>
+    <button type="submit" class="primary">
+      Save product
+    </button>
 
   </form>
 
