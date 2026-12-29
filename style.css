@@ -1,252 +1,739 @@
 
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f4f7ef">
-
-  <title>Desi Memories | Everyday Indian Goodness</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="style.css">
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="store.js"></script>
-</head>
-
-<body>
-
-  <div class="top-strip">
-    A little taste of home, delivered with care
-  </div>
-
-  <header>
-    <a class="logo" href="index.html">
-      <span class="logo-mark">DM</span>
-      <b>
-        DESI MEMORIES
-        <small>EVERYDAY INDIAN GOODNESS</small>
-      </b>
-    </a>
-
-    <nav>
-      <a href="#shop">Shop</a>
-      <a href="#story">Our Story</a>
-      <a class="admin-link" href="admin.html">Admin</a>
-
-      <button id="cartOpen" class="cartbtn">
-        Cart <i id="cartCount">0</i>
-      </button>
-    </nav>
-  </header>
-
-  <main>
-
-    <!-- HERO SECTION -->
-    <section class="hero">
-
-      <div class="hero-copy">
-
-        <div class="hero-pill">
-          ✦ GOOD FOOD. GOOD MOOD.
-        </div>
-
-        <h1>
-          Your pantry,<br>
-          <em>happier every day.</em>
-        </h1>
-
-        <p>
-          Discover everyday favourites and familiar Indian flavours,
-          thoughtfully packed for your family.
-        </p>
-
-        <div class="hero-actions">
-          <a class="primary" href="#shop">
-            Explore Products <span>→</span>
-          </a>
-
-          <span class="hero-note">
-            Made for the moments that matter.
-          </span>
-        </div>
-
-        <div class="hero-perks">
-          <span>✓ Everyday essentials</span>
-          <span>✓ Quality you can trust</span>
-        </div>
-
-      </div>
-
-      <div class="hero-visual">
-
-        <div class="hero-orbit orbit-one"></div>
-        <div class="hero-orbit orbit-two"></div>
-
-        <div class="hero-sticker">
-          A taste<br>of home ♥
-        </div>
-
-        <div class="hero-bowl">
-          <div class="bowl-top">
-            <i></i><i></i><i></i>
-            <i></i><i></i><i></i>
-          </div>
-        </div>
-
-        <span class="spark spark-a">✳</span>
-        <span class="spark spark-b">✦</span>
-
-        <span class="hero-caption">
-          Familiar flavours, fresh beginnings.
-        </span>
-
-      </div>
-
-    </section>
-
-    <!-- BENEFITS -->
-    <section class="trust-row">
-
-      <div>
-        <span class="trust-icon">✦</span>
-        <span>
-          <b>Thoughtfully selected</b>
-          <small>Everyday pantry favourites</small>
-        </span>
-      </div>
-
-      <div>
-        <span class="trust-icon">♡</span>
-        <span>
-          <b>Made for your family</b>
-          <small>Goodness in every pack</small>
-        </span>
-      </div>
-
-      <div>
-        <span class="trust-icon">⌂</span>
-        <span>
-          <b>Rooted in tradition</b>
-          <small>Flavours that feel like home</small>
-        </span>
-      </div>
-
-    </section>
-
-    <!-- PRODUCTS -->
-    <section id="shop" class="shop">
-
-      <div class="section-head">
-
-        <div>
-          <p class="eyebrow">THE DESI MEMORIES EDIT</p>
-
-          <h2>
-            Stock up on <em>goodness.</em>
-          </h2>
-
-          <p class="section-subtitle">
-            Your everyday favourites, all in one happy place.
-          </p>
-        </div>
-
-        <span class="collection-tag">
-          OUR COLLECTION ↘
-        </span>
-
-      </div>
-
-      <!-- Existing store.js product rendering -->
-      <div id="products" class="products">
-        <p class="loading-products">
-          Loading your favourites…
-        </p>
-      </div>
-
-    </section>
-
-    <!-- BRAND STORY -->
-    <section id="story" class="story">
-
-      <div class="story-mark">DM</div>
-
-      <p class="eyebrow">A LITTLE MORE ABOUT US</p>
-
-      <h2>
-        Some flavours just<br>
-        <em>feel like home.</em>
-      </h2>
-
-      <p>
-        Desi Memories brings the tastes you grew up loving
-        into the everyday moments you create with your family.
-      </p>
-
-      <a href="#shop" class="story-link">
-        Find your favourites →
-      </a>
-
-    </section>
-
-  </main>
-
-  <!-- FOOTER -->
-  <footer>
-
-    <a class="footer-brand" href="index.html">
-      DESI MEMORIES
-    </a>
-
-    <span>
-      © 2026 Desi Memories. All rights reserved.
-    </span>
-
-    <a href="admin.html">Store Admin</a>
-
-  </footer>
-
-  <!-- CART DRAWER -->
-  <div id="cart" class="drawer" hidden>
-
-    <div class="drawerbox">
-
-      <div class="drawerhead">
-
-        <div>
-          <p class="eyebrow">YOUR PICKS</p>
-          <h2>Your cart</h2>
-        </div>
-
-        <button id="cartClose" class="plain">
-          ✕
-        </button>
-
-      </div>
-
-      <div id="cartItems"></div>
-
-      <div class="carttotal">
-        <span>Total</span>
-        <b id="cartTotal">₹0</b>
-      </div>
-
-      <p class="hint">
-        Online checkout will be enabled after secure
-        order and payment setup is completed.
-      </p>
-
-      <button id="checkout" class="primary full">
-        Continue to checkout →
-      </button>
-
-    </div>
-
-  </div>
-
-</body>
-</html>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --ink: #17251d;
+  --green: #177b4b;
+  --green-dark: #105b38;
+  --lime: #d9f36a;
+  --cream: #f5f7ef;
+  --muted: #718076;
+  --line: #e7ebdf;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font-family: 'DM Sans', Arial, sans-serif;
+}
+
+a {
+  color: inherit;
+}
+
+.top-strip {
+  background: var(--ink);
+  color: #eaf4dc;
+  text-align: center;
+  padding: 9px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+header {
+  height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5%;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  background: rgba(255,255,255,.97);
+  z-index: 10;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.logo-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--green);
+  color: white;
+  font-size: 15px;
+}
+
+.logo small {
+  display: block;
+  font-size: 8px;
+  margin-top: 4px;
+  color: #89948a;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+nav a {
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cartbtn {
+  border: 0;
+  background: var(--ink);
+  color: white;
+  cursor: pointer;
+  border-radius: 30px;
+  padding: 11px 16px;
+  font-weight: 700;
+}
+
+.cartbtn i {
+  display: inline-grid;
+  place-items: center;
+  min-width: 21px;
+  height: 21px;
+  background: var(--lime);
+  color: var(--ink);
+  border-radius: 50%;
+  font-style: normal;
+  margin-left: 5px;
+}
+
+.hero {
+  max-width: 1240px;
+  margin: auto;
+  padding: 65px 5%;
+  display: grid;
+  grid-template-columns: 1fr .92fr;
+  align-items: center;
+  gap: 45px;
+}
+
+.hero-pill {
+  display: inline-block;
+  background: #eff6df;
+  color: var(--green-dark);
+  padding: 9px 13px;
+  border-radius: 30px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.hero h1 {
+  font: 800 clamp(42px,5.4vw,70px)/1.08 Manrope,sans-serif;
+  letter-spacing: -3px;
+  margin: 22px 0 16px;
+}
+
+.hero h1 em,
+.section-head h2 em,
+.story h2 em {
+  font-style: normal;
+  color: var(--green);
+}
+
+.hero-copy > p {
+  color: var(--muted);
+  line-height: 1.8;
+  font-size: 15px;
+  max-width: 490px;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 26px;
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  background: var(--green);
+  color: white;
+  text-decoration: none;
+  border: 0;
+  border-radius: 9px;
+  padding: 15px 21px;
+  cursor: pointer;
+  font: 800 13px 'DM Sans',sans-serif;
+}
+
+.primary:hover {
+  background: var(--green-dark);
+}
+
+.hero-note {
+  font-size: 11px;
+  color: #879187;
+}
+
+.hero-perks {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+  color: #69766c;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.hero-visual {
+  height: 370px;
+  border-radius: 30px;
+  background: #eaf2d9;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.hero-visual:before {
+  content: "";
+  position: absolute;
+  width: 270px;
+  height: 270px;
+  background: #d7e8b6;
+  border-radius: 50%;
+}
+
+.hero-orbit {
+  position: absolute;
+  border: 1px solid #b7d18d;
+  border-radius: 50%;
+  width: 340px;
+  height: 340px;
+}
+
+.orbit-one {
+  transform: rotate(28deg) scaleY(.6);
+}
+
+.orbit-two {
+  transform: rotate(-35deg) scaleY(.6);
+}
+
+.hero-bowl {
+  position: relative;
+  z-index: 1;
+  width: 210px;
+  height: 105px;
+  background: linear-gradient(145deg,#f9a45d,#df6c39);
+  border-radius: 8px 8px 100px 100px;
+  box-shadow: 0 24px 28px #49632c30;
+  border: 7px solid #fff1d6;
+}
+
+.bowl-top {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: -18px;
+  height: 35px;
+  background: #f7d08b;
+  border: 6px solid #fff1d6;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+.bowl-top i {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #8d4e2d;
+}
+
+.hero-sticker {
+  position: absolute;
+  z-index: 2;
+  top: 45px;
+  right: 35px;
+  background: var(--lime);
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-weight: 800;
+  transform: rotate(10deg);
+}
+
+.spark {
+  position: absolute;
+  color: white;
+  font-size: 30px;
+}
+
+.spark-a {
+  left: 13%;
+  top: 26%;
+}
+
+.spark-b {
+  right: 13%;
+  bottom: 22%;
+}
+
+.hero-caption {
+  position: absolute;
+  bottom: 24px;
+  color: #647d4c;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.trust-row {
+  max-width: 1240px;
+  margin: 0 auto 30px;
+  padding: 20px 5%;
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  gap: 20px;
+}
+
+.trust-row > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.trust-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #eff6df;
+  color: var(--green);
+  font-size: 19px;
+}
+
+.trust-row b,
+.trust-row small {
+  display: block;
+}
+
+.trust-row b {
+  font-size: 12px;
+}
+
+.trust-row small {
+  font-size: 10px;
+  color: #879187;
+  margin-top: 4px;
+}
+
+.shop {
+  background: var(--cream);
+  padding: 70px 5% 78px;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 30px;
+  gap: 20px;
+}
+
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--green);
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.section-head h2,
+.story h2 {
+  font: 800 clamp(30px,4vw,43px)/1.15 Manrope,sans-serif;
+  letter-spacing: -1.6px;
+  margin: 0;
+}
+
+.section-subtitle {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 11px;
+}
+
+.collection-tag {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  font-weight: 800;
+  color: #7d897c;
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 22px;
+}
+
+/* PRODUCT CARDS */
+
+.product {
+  background: white;
+  border: 1px solid #e9ede4;
+  padding: 15px;
+  border-radius: 17px;
+  position: relative;
+  overflow: hidden;
+  transition: transform .22s, box-shadow .22s;
+}
+
+.product:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px #233d2412;
+}
+
+.product img {
+  display: block;
+  width: 100%;
+  height: 245px;
+  object-fit: contain;
+  background: #f7f8f3;
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.product h3 {
+  font: 800 14px/1.4 Manrope,sans-serif;
+  margin: 15px 2px 5px;
+}
+
+.pack {
+  color: #8a958b;
+  font-size: 11px;
+  margin: 0 2px;
+}
+
+.prices {
+  margin: 13px 2px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--green-dark);
+}
+
+.prices del {
+  color: #9ba59d;
+  font-size: 11px;
+  margin-left: 6px;
+}
+
+.product button {
+  width: 100%;
+  background: #f0f6e8;
+  border: 1px solid #d8e8c8;
+  color: var(--green-dark);
+  padding: 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  font: 800 12px 'DM Sans',sans-serif;
+}
+
+.product button:hover {
+  background: var(--lime);
+}
+
+.loading-products {
+  color: var(--muted);
+  grid-column: 1/-1;
+  padding: 24px 0;
+}
+
+.story {
+  text-align: center;
+  padding: 82px 20px 88px;
+}
+
+.story-mark {
+  margin: 0 auto 22px;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--green);
+  color: white;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+.story h2 {
+  font-size: 42px;
+}
+
+.story > p:not(.eyebrow) {
+  max-width: 480px;
+  margin: 15px auto;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.story-link {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+footer {
+  padding: 25px 5%;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  align-items: center;
+  background: var(--ink);
+  font-size: 11px;
+  color: #bdc9bd;
+}
+
+footer a {
+  color: #e8f1df;
+  text-decoration: none;
+}
+
+.footer-brand {
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.drawer {
+  position: fixed;
+  inset: 0;
+  background: #10271dcc;
+  z-index: 30;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.drawerbox {
+  width: min(430px,100%);
+  height: 100%;
+  background: white;
+  padding: 28px;
+  overflow: auto;
+}
+
+.drawerhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.drawerhead h2 {
+  font: 800 28px Manrope;
+  margin: 0;
+}
+
+.plain {
+  border: 0;
+  background: #f1f4ed;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.cartline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.cartline button {
+  border: 0;
+  background: none;
+  color: #c05b43;
+  cursor: pointer;
+}
+
+.carttotal {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+}
+
+.carttotal b {
+  color: var(--green);
+  font-size: 19px;
+}
+
+.hint {
+  font-size: 12px;
+  color: #78857b;
+  line-height: 1.6;
+  background: #f6f8f2;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 20px;
+}
+
+.full {
+  width: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* TABLET */
+
+@media(max-width:950px) {
+  .hero {
+    gap: 25px;
+  }
+
+  .products {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+
+  .product img {
+    height: 220px;
+  }
+}
+
+/* MOBILE */
+
+@media(max-width:700px) {
+  header {
+    height: 70px;
+    padding: 0 4%;
+  }
+
+  .logo {
+    font-size: 11px;
+    gap: 7px;
+  }
+
+  .logo-mark {
+    width: 37px;
+    height: 37px;
+  }
+
+  nav {
+    gap: 12px;
+  }
+
+  nav a {
+    font-size: 11px;
+  }
+
+  .admin-link {
+    display: none;
+  }
+
+  .cartbtn {
+    padding: 9px 11px;
+    font-size: 11px;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 48px 6% 38px;
+    gap: 30px;
+  }
+
+  .hero h1 {
+    font-size: clamp(42px,10vw,58px);
+  }
+
+  .hero-visual {
+    height: 290px;
+  }
+
+  .trust-row {
+    padding: 18px 5%;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .trust-row > div {
+    justify-content: flex-start;
+  }
+
+  .shop {
+    padding: 52px 5% 58px;
+  }
+
+  .products {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px;
+  }
+
+  .product {
+    padding: 10px;
+    border-radius: 13px;
+  }
+
+  .product img {
+    height: clamp(145px,43vw,205px);
+    padding: 7px;
+  }
+
+  .product h3 {
+    font-size: 12px;
+  }
+
+  .prices {
+    font-size: 14px;
+  }
+
+  .product button {
+    padding: 10px;
+  }
+
+  .section-head {
+    display: block;
+  }
+
+  .collection-tag {
+    display: inline-block;
+    margin-top: 18px;
+  }
+
+  .story {
+    padding: 65px 22px;
+  }
+
+  .story h2 {
+    font-size: 34px;
+  }
+
+  footer {
+    flex-wrap: wrap;
+    padding: 22px 5%;
+    font-size: 10px;
+  }
+}
