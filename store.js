@@ -12,9 +12,37 @@ const $ = s => document.querySelector(s);
 
 function esc(v) {
   return String(v ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;',
-    '"': '&quot;', "'": '&#39;'
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
   }[c]));
+}
+
+// STOCK HELPERS
+function getStock(product) {
+  return Math.max(0, Number(product.stock) || 0);
+}
+
+function getCartQty(productId) {
+  const item = cart.find(x => String(x.id) === String(productId));
+  return item ? item.qty : 0;
+}
+
+function updateDetailsAddButton() {
+  const button = $('#detailsAdd');
+  if (!button || !activeProduct) return;
+
+  const remaining = getStock(activeProduct) -
+    getCartQty(activeProduct.id);
+
+  button.disabled = remaining <= 0;
+  button.textContent = remaining <= 0
+    ? 'Out of Stock'
+    : 'Add to cart';
+
+  button.style.opacity = remaining <= 0 ? '0.5' : '1';
 }
 
 // GALLERY DESIGN
@@ -27,6 +55,12 @@ function setupDetails() {
     .product {cursor:pointer}
     .product img {transition:transform .3s}
     .product:hover img {transform:scale(1.04)}
+
+    .product button:disabled,
+    .details-add:disabled {
+      cursor:not-allowed;
+      opacity:.5;
+    }
 
     #productDetails {
       position:fixed; inset:0; z-index:1000;
@@ -153,7 +187,6 @@ function setupDetails() {
   $('#detailsAdd').onclick = () => {
     if (activeProduct) {
       addToCart(activeProduct);
-      closeDetails();
     }
   };
 }
@@ -182,13 +215,15 @@ async function openDetails(product) {
   $('#productDetails').hidden = false;
   $('#detailsName').textContent = product.name;
   $('#detailsPack').textContent = product.pack_size || '';
+
   $('#detailsPrice').innerHTML =
     `₹${Number(product.price).toFixed(0)}
      <del>₹${Number(product.mrp).toFixed(0)}</del>`;
 
   $('#detailsMainImage').src = galleryImages[0] || '';
-
   $('#detailsThumbs').innerHTML = '<p>Loading photos...</p>';
+
+  updateDetailsAddButton();
 
   try {
     const { data, error } = await client
@@ -264,23 +299,39 @@ async function init() {
 
 // PRODUCT CARDS
 function renderProducts() {
-  $('#products').innerHTML = products.map(p => `
-    <article class="product" data-product="${esc(p.id)}">
-      <img src="${esc(p.image_url)}" alt="${esc(p.name)}">
-      <h3>${esc(p.name)}</h3>
-      <div class="pack">${esc(p.pack_size)}</div>
-      <div class="prices">
-        ₹${Number(p.price).toFixed(0)}
-        <del>₹${Number(p.mrp).toFixed(0)}</del>
-      </div>
-      <button data-add="${esc(p.id)}">Add to cart</button>
-    </article>
-  `).join('') || '<p>Products will be available soon.</p>';
+  $('#products').innerHTML = products.map(p => {
+    const stock = getStock(p);
+    const out = stock <= 0;
+
+    return `
+      <article class="product" data-product="${esc(p.id)}">
+        <img src="${esc(p.image_url)}" alt="${esc(p.name)}">
+        <h3>${esc(p.name)}</h3>
+        <div class="pack">${esc(p.pack_size)}</div>
+        <div class="prices">
+          ₹${Number(p.price).toFixed(0)}
+          <del>₹${Number(p.mrp).toFixed(0)}</del>
+        </div>
+        <p>${out ? 'Out of Stock' : 'Available: ' + stock}</p>
+        <button data-add="${esc(p.id)}" ${out ? 'disabled' : ''}>
+          ${out ? 'Out of Stock' : 'Add to cart'}
+        </button>
+      </article>
+    `;
+  }).join('') || '<p>Products will be available soon.</p>';
 }
 
 // CART
 function addToCart(p) {
-  const old = cart.find(x => x.id === p.id);
+  const stock = getStock(p);
+  const old = cart.find(x => String(x.id) === String(p.id));
+  const currentQty = old ? old.qty : 0;
+
+  if (currentQty >= stock) {
+    alert('Sorry! Available stock is only ' + stock);
+    updateDetailsAddButton();
+    return;
+  }
 
   if (old) {
     old.qty++;
@@ -294,6 +345,7 @@ function addToCart(p) {
   }
 
   renderCart();
+  updateDetailsAddButton();
 }
 
 function renderCart() {
@@ -347,6 +399,7 @@ $('#cartItems').addEventListener('click', e => {
   );
 
   renderCart();
+  updateDetailsAddButton();
 });
 
 // CART DRAWER
