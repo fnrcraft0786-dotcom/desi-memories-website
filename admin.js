@@ -6,6 +6,7 @@ let db;
 let all = [];
 let selectedFiles = [];
 let currentImages = [];
+let previewUrls = [];
 
 const $ = s => document.querySelector(s);
 
@@ -19,62 +20,54 @@ function showDash(loggedIn) {
   $('#dash').hidden = !loggedIn;
 }
 
-function setupGallery() {
-  const form = $('#productForm');
-  if (!form) return;
-
-  // Ensure gallery elements exist even if HTML is older.
-  let section = $('#gallerySection');
-
-  if (!section) {
-    section = document.createElement('section');
-    section.id = 'gallerySection';
-    section.innerHTML = `
-      <hr>
-      <h3>Product Photo Gallery</h3>
-      <p>Select up to 5 additional photos (maximum 5 MB each).</p>
-      <input id="extraImages" type="file" accept="image/*" multiple>
-      <div id="imagePreview"></div>
-      <h4>Existing Photos</h4>
-      <div id="existingImages"></div>
-      <p id="galleryMsg"></p>
-    `;
-
-    form.appendChild(section);
-  }
-
-  // Repair missing individual elements too.
-  if (!$('#existingImages')) {
-    const box = document.createElement('div');
-    box.id = 'existingImages';
-    section.appendChild(box);
-  }
-
-  if (!$('#imagePreview')) {
-    const box = document.createElement('div');
-    box.id = 'imagePreview';
-    section.appendChild(box);
-  }
-
-  if (!$('#galleryMsg')) {
-    const p = document.createElement('p');
-    p.id = 'galleryMsg';
-    section.appendChild(p);
-  }
-
-  if (!$('#extraImages')) {
-    const input = document.createElement('input');
-    input.id = 'extraImages';
-    input.type = 'file';
-    input.accept = 'image/*';
-    input.multiple = true;
-    section.appendChild(input);
-  }
-}
-
 function status(message) {
   const el = $('#saveMsg');
   if (el) el.textContent = message;
+}
+
+function galleryMessage(message) {
+  const el = $('#galleryMsg');
+  if (el) el.textContent = message;
+}
+
+// Release temporary preview URLs
+function clearPreviewUrls() {
+  previewUrls.forEach(url => URL.revokeObjectURL(url));
+  previewUrls = [];
+}
+
+// Use existing HTML gallery elements.
+// Never create duplicate IDs.
+function setupGallery() {
+  const required = [
+    'extraImages',
+    'imagePreview',
+    'galleryMsg'
+  ];
+
+  const missing = required.filter(
+    id => !document.getElementById(id)
+  );
+
+  if (missing.length) {
+    console.error('Missing gallery elements:', missing);
+    return false;
+  }
+
+  return true;
+}
+
+// Verify authenticated user is a store admin
+async function verifyAdmin() {
+  const { data, error } = await db.rpc('is_store_admin');
+
+  if (error) throw error;
+
+  if (data !== true) {
+    throw new Error('This account is not authorised as a store admin.');
+  }
+
+  return true;
 }
 
 async function boot() {
@@ -88,17 +81,24 @@ async function boot() {
     const { data, error } = await db.auth.getSession();
     if (error) throw error;
 
-    if (data.session) {
-      showDash(true);
-      setupGallery();
-      await load();
-    } else {
+    if (!data.session) {
       showDash(false);
+      return;
     }
+
+    await verifyAdmin();
+
+    showDash(true);
+    setupGallery();
+    await load();
+
   } catch (e) {
     showDash(false);
+
     const msg = $('#loginMsg');
     if (msg) msg.textContent = e.message;
+
+    if (db) await db.auth.signOut();
   }
 }
 
@@ -119,8 +119,9 @@ $('#loginForm').addEventListener('submit', async e => {
     });
 
     if (error) throw error;
-
     if (!data.session) throw new Error('Login session not found.');
+
+    await verifyAdmin();
 
     $('#loginMsg').textContent = '';
     showDash(true);
@@ -128,7 +129,10 @@ $('#loginForm').addEventListener('submit', async e => {
     await load();
 
   } catch (e) {
+    await db.auth.signOut();
+    showDash(false);
     $('#loginMsg').textContent = 'Login failed: ' + e.message;
+
   } finally {
     button.disabled = false;
   }
@@ -144,6 +148,7 @@ $('#logout').onclick = async () => {
   }
 
   showDash(false);
+  $('#loginMsg').textContent = '';
 };
 
 // LOAD PRODUCTS AND ORDERS
@@ -183,7 +188,7 @@ async function load() {
   }
 }
 
-// ORDERS: display records without assuming unknown column names
+// LOAD ORDERS
 async function loadOrders() {
   const box = $('#orderList');
   if (!box) return;
@@ -225,14 +230,15 @@ function edit(p = {}) {
     form.elements.active.checked = p.active !== false;
   }
 
+  clearPreviewUrls();
   selectedFiles = [];
   currentImages = [];
 
-  if ($('#extraImages')) $('#extraImages').value = '';
-  if ($('#imagePreview')) $('#imagePreview').innerHTML = '';
-  if ($('#galleryMsg')) $('#galleryMsg').textContent = '';
-  status('');
+  $('#extraImages').value = '';
+  $('#imagePreview').innerHTML = '';
+  $('#galleryMsg').textContent = '';
 
+  status('');
   $('#modal').hidden = false;
 
   if (p.id) {
@@ -246,6 +252,8 @@ function edit(p = {}) {
 $('#add').onclick = () => edit();
 
 $('#close').onclick = () => {
+  clearPreviewUrls();
+  selectedFiles = [];
   $('#modal').hidden = true;
 };
 
@@ -262,8 +270,6 @@ $('#productList').addEventListener('click', e => {
 
 // LOAD EXISTING GALLERY
 async function loadGallery(productId) {
-  setupGallery();
-
   const box = $('#existingImages');
   if (!box) return;
 
@@ -308,20 +314,29 @@ $('#modal').addEventListener('change', e => {
     return;
   }
 
+  const allowedTypes = [
+    'image/jpeg',
+    'image/png',
+    'image/webp'
+  ];
+
   for (const file of files) {
-    if (!file.type.startsWith('image/')) {
-      alert('Please select image files only.');
+    if (!allowedTypes.includes(file.type)) {
+      alert('Only JPG, PNG and WebP images are allowed.');
       e.target.value = '';
+      selectedFiles = [];
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
       alert('Each image must be under 5 MB.');
       e.target.value = '';
+      selectedFiles = [];
       return;
     }
   }
 
+  clearPreviewUrls();
   selectedFiles = files;
 
   const preview = $('#imagePreview');
@@ -329,7 +344,10 @@ $('#modal').addEventListener('change', e => {
 
   files.forEach(file => {
     const img = document.createElement('img');
-    img.src = URL.createObjectURL(file);
+    const url = URL.createObjectURL(file);
+
+    previewUrls.push(url);
+    img.src = url;
     img.alt = file.name;
     img.style.cssText =
       'width:90px;height:90px;object-fit:contain;margin:5px';
@@ -340,10 +358,10 @@ $('#modal').addEventListener('change', e => {
 
 // UPLOAD PHOTOS
 async function uploadPhotos(productId) {
-  const msg = $('#galleryMsg');
+  const files = [...selectedFiles];
 
-  for (const file of selectedFiles) {
-    msg.textContent = 'Uploading ' + file.name + '...';
+  for (const file of files) {
+    galleryMessage('Uploading ' + file.name + '...');
 
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
 
@@ -354,7 +372,8 @@ async function uploadPhotos(productId) {
       .from('product-images')
       .upload(path, file, {
         cacheControl: '3600',
-        upsert: false
+        upsert: false,
+        contentType: file.type
       });
 
     if (uploadError) throw uploadError;
@@ -376,14 +395,19 @@ async function uploadPhotos(productId) {
       throw insertError;
     }
 
-    currentImages.length++;
+    currentImages.push({
+      product_id: productId,
+      image_url: urlData.publicUrl
+    });
   }
 
   selectedFiles = [];
+  clearPreviewUrls();
+
   $('#extraImages').value = '';
   $('#imagePreview').innerHTML = '';
 
-  msg.textContent = 'Photos uploaded successfully!';
+  galleryMessage('Photos uploaded successfully!');
 
   await loadGallery(productId);
 }
@@ -396,21 +420,41 @@ $('#productForm').addEventListener('submit', async e => {
   const values = new FormData(form);
   const id = values.get('id');
 
+  const mrp = Number(values.get('mrp'));
+  const price = Number(values.get('price'));
+
+  if (!values.get('name') || !values.get('category')) {
+    status('Please enter product name and category.');
+    return;
+  }
+
+  if (!Number.isFinite(mrp) || !Number.isFinite(price) ||
+      mrp <= 0 || price <= 0 || price > mrp) {
+    status('Please enter valid MRP and selling price.');
+    return;
+  }
+
   const product = {
     name: values.get('name'),
     category: values.get('category'),
     pack_size: values.get('pack_size'),
     image_url: values.get('image_url'),
-    mrp: Number(values.get('mrp')),
-    price: Number(values.get('price')),
+    mrp,
+    price,
     active: form.elements.active
       ? form.elements.active.checked
       : true
   };
 
-  // Include stock only if the form has a stock field.
   if (form.elements.stock) {
-    product.stock = Number(values.get('stock') || 0);
+    const stock = Number(values.get('stock') || 0);
+
+    if (!Number.isInteger(stock) || stock < 0) {
+      status('Stock must be a non-negative whole number.');
+      return;
+    }
+
+    product.stock = stock;
   }
 
   const button = form.querySelector('[type="submit"]');
@@ -444,15 +488,16 @@ $('#productForm').addEventListener('submit', async e => {
     }
 
     status('Product saved successfully!');
-
     await load();
 
     setTimeout(() => {
+      clearPreviewUrls();
       $('#modal').hidden = true;
     }, 1000);
 
   } catch (e) {
     status('Error: ' + e.message);
+
   } finally {
     button.disabled = false;
   }
